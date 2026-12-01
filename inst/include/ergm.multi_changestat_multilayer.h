@@ -102,7 +102,8 @@ typedef struct {
    
     LL_ENCODE: A binary encoding of the pre- and post-toggle state:
       asis*1 + toggled*2, which can be extracted using a mask
-      (output&1 and (output&2)!=0).
+      ((output&LL_ENCODED_PRE)!=0 or LL_GET_PRE(output) and
+      (output&LL_ENCODED_POST)!=0 or LL_GET_POST(output)).
 
     LL_POST: Post-toggle value.
 
@@ -224,6 +225,15 @@ typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST} LayerLogicTask;
     }						\
     break;}
 
+#define LL_ENCODED_PRE 1u
+#define LL_GET_PRE(x) (((x) & LL_ENCODED_PRE) != 0)
+#define LL_ENCODED_POST 2u
+#define LL_GET_POST(x) (((x) & LL_ENCODED_POST) != 0)
+#define LL_ENCODED_R_PRE 4u
+#define LL_GET_REV_PRE(x) (((x) & LL_ENCODED_R_PRE) != 0)
+#define LL_ENCODED_R_POST 8u
+#define LL_GET_REV_POST(x) (((x) & LL_ENCODED_R_POST) != 0)
+
 static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose value/change to evaluate within the logical layer.
 				   Vertex ttail, Vertex thead, // Dyad to toggle on LHS network.
 				   StoreLayerLogic *ll, // Layer Logic
@@ -321,7 +331,7 @@ static inline int ergm_LayerLogic(Vertex tail, Vertex head, // Dyad to toggle an
   return ergm_LayerLogic2(ML_IO_TAIL(ll, tail), ML_IO_HEAD(ll, head), tail, head, ll, change);
 }
 
-// change = LL_ENCODE -> asis_th + toggled_th*2 + asis_ht*4 + toggled_ht*8
+// change = LL_ENCODE -> asis_th + toggled_th*2 + asis_ht*4 + toggled_ht*8 (LL_ENCODED_PRE, LL_ENCODED_POST, LL_ENCODED_R_PRE, LL_ENCODED_R_POST)
 static inline unsigned int ergm_LayerLogic_affects(Vertex ttail, Vertex thead, // Dyad to toggle on LHS network.
 						   StoreLayerLogic *ll, // Layer Logic
 						   LayerLogicTask change,

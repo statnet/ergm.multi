@@ -218,13 +218,13 @@ C_CHANGESTAT_FN(c_layerCMB){
     GET_AUX_STORAGE(ml, StoreLayerLogic, ll);
     Vertex lt = ML_IO_TAIL(ll, tail), lh = ML_IO_HEAD(ll, head);
     unsigned int v = ergm_LayerLogic2(lt, lh, tail, head, ll, LL_ENCODE);
-    if(v&1) oldct_th++; // Pre-toggle edge present.
-    if(v&2) newct_th++; // Post-toggle edge present.
+    if(LL_GET_PRE(v)) oldct_th++; // Pre-toggle edge present.
+    if(LL_GET_POST(v)) newct_th++; // Post-toggle edge present.
 
     if(need_ht){
       v = ergm_LayerLogic2(lh, lt, tail, head, ll, LL_ENCODE);
-      if(v&1) oldct_ht++; // Pre-toggle edge present.
-      if(v&2) newct_ht++; // Post-toggle edge present.
+      if(LL_GET_PRE(v)) oldct_ht++; // Pre-toggle edge present.
+      if(LL_GET_POST(v)) newct_ht++; // Post-toggle edge present.
     }
   }
   
@@ -383,8 +383,10 @@ C_CHANGESTAT_FN(c_mutual_ML){
   int l2ht = ergm_LayerLogic2(lh, lt, tail, head, ll2, LL_ENCODE);
 
   int change =
-    +((l1th&2)&&(l2ht&2))-((l1th&1)&&(l2ht&1)) // t-l1->h and h->l2->t
-    +((l2th&2)&&(l1ht&2))-((l2th&1)&&(l1ht&1)) // t-l2->h and h->l1->t
+    + (LL_GET_POST(l1th) && LL_GET_POST(l2ht))
+    - (LL_GET_PRE(l1th) && LL_GET_PRE(l2ht)) // t-l1->h and h->l2->t
+    + (LL_GET_POST(l2th) && LL_GET_POST(l1ht))
+    - (LL_GET_PRE(l2th) && LL_GET_PRE(l1ht)) // t-l2->h and h->l1->t
     ;
   
   if(change) { /* otherwise, no change occurs */
@@ -425,8 +427,10 @@ C_CHANGESTAT_FN(c_mutual_by_attr_ML) {
   int l2ht = ergm_LayerLogic2(lh, lt, tail, head, ll2, LL_ENCODE);
 
   int change =
-    +((l1th&2)&&(l2ht&2))-((l1th&1)&&(l2ht&1)) // t-l1->h and h->l2->t
-    +((l2th&2)&&(l1ht&2))-((l2th&1)&&(l1ht&1)) // t-l2->h and h->l1->t
+    + (LL_GET_POST(l1th) && LL_GET_POST(l2ht))
+    - (LL_GET_PRE(l1th) && LL_GET_PRE(l2ht)) // t-l1->h and h->l2->t
+    + (LL_GET_POST(l2th) && LL_GET_POST(l1ht))
+    - (LL_GET_PRE(l2th) && LL_GET_PRE(l1ht)) // t-l2->h and h->l1->t
     ;
 
     if (change) { /* otherwise, no change occurs */
