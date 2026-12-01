@@ -61,8 +61,7 @@ I_CHANGESTAT_FN(i__layer_net){
     if(com >= 0) nst++;
     if(com == 0) i++; // Next value is a literal.
   }
-  ll->stack0 = R_Calloc(nst, int);
-  ll->stack1 = R_Calloc(nst, int);
+  ll->stack = R_Calloc(nst, int);
 
   /* Figure out if this layer needs to calculate reciprocal toggles. */
 
@@ -82,12 +81,14 @@ I_CHANGESTAT_FN(i__layer_net){
     }
   }
 
-  /* Construct the output (logical layer) network: */  
-
+  /* Construct the output (logical layer) network. This works because
+     (i)nwp already has all its edges, and so any edges negated by
+     another (e.g., `1` & !`2` where there is an edge in both layers)
+     will not be created in the first place. */
   EXEC_THROUGH_NET_EDGES_PRE(t, h, e, {
       Vertex at[2];
       Vertex ah[2];
-      unsigned int nt = ergm_LayerLogic_affects(t, h, ll, LL_ASIS, at, ah);
+      unsigned int nt = ergm_LayerLogic_affects(t, h, ll, LL_INIT, at, ah);
       for(unsigned int i=0; i<nt; i++){
 	ML_SETWT(ll, at[i], ah[i], 1);
       }
@@ -106,8 +107,7 @@ U_CHANGESTAT_FN(u__layer_net){
 F_CHANGESTAT_FN(f__layer_net){ 
   GET_AUX_STORAGE(StoreLayerLogic, ll);
   NetworkDestroy(ll->onwp);
-  R_Free(ll->stack0);
-  R_Free(ll->stack1);
+  R_Free(ll->stack);
 }
 
 /* I_CHANGESTAT_FN(i__layer_nets){ */

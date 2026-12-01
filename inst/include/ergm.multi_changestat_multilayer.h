@@ -48,7 +48,6 @@
 #define ML_EXEC_THROUGH_FINEDGES_PRE(ll, a,e,v,subroutine) ML_STEP_THROUGH_INEDGES_PRE_DECL((ll), a,e,v) {subroutine}
 #define ML_EXEC_THROUGH_NET_EDGES_PRE(ll, a,b,e,subroutine) {for(Vertex a=1; a <= (ll)->onwp->nnodes; a++){ML_EXEC_THROUGH_FOUTEDGES_PRE((ll), a, e, b, {subroutine});}}
 #define ML_TOGGLE(ll, a,b) (ToggleEdge((a),(b),(ll)->onwp))
-#define ML_TOGGLE_DISCORD(ll, a,b) (ToggleEdge((a),(b),(ll)->onwp+1))
 #define ML_GETWT(ll, a,b) (GetEdge(a,b,(ll)->onwp))
 #define ML_SETWT(ll, a,b,w) (SetEdge(a,b,w,(ll)->onwp))
 
@@ -62,8 +61,7 @@ typedef struct {
   int *symm;
   Rboolean need_ht;
   int *commands;
-  int *stack0;
-  int *stack1;
+  int *stack;
 } StoreLayerLogic;
 
 /* The vertex index on the input (i.e., combined) network
@@ -107,6 +105,12 @@ typedef struct {
 
     LL_POST: Post-toggle value.
 
+    LL_INIT: All of the above assume that onwp is up to date, which
+      means that we don't need to execute the layer logic just to find
+      out its current (LL_ASIS) value. LL_INIT does not and computes
+      and returns the LL_ASIS value from scratch as a function of
+      inwp.
+
   ergm_LayerLogic() is a shortcut when the same dyad is being looked
     up as being toggled.
 
@@ -122,7 +126,7 @@ typedef struct {
       affected by the toggle and returns their count.
  */
 
-typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST} LayerLogicTask;
+typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST, LL_INIT} LayerLogicTask;
 
 /*
   Layer logic language:
@@ -135,94 +139,50 @@ typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST} LayerLogicTask;
     test_eval.LayerLogic() for com < 0
 */
 
-#define ergm_UNOP(op)				\
-  {						\
-    int x0 = *(stack0--);			\
-    *(++stack0) = (op x0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      *(++stack1) = (op x1);			\
-    }						\
+#define ergm_UNOP(op) {                         \
+    int x = *(stack--);                         \
+    *(++stack) = (op x);                        \
     break;}
 
-#define ergm_UNFUN(fun)				\
-  {						\
-    int x0 = *(stack0--);			\
-    *(++stack0) = fun(x0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      *(++stack1) = fun(x1);			\
-    }						\
+#define ergm_UNFUN(fun) {                       \
+    int x = *(stack--);                         \
+    *(++stack) = fun(x);                        \
     break;}
 
 
-#define ergm_BINOP(op)				\
-  {						\
-    int x0 = *(stack0--);			\
-    int y0 = *(stack0--);			\
-    *(++stack0) = (x0 op y0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      int y1 = *(stack1--);			\
-      *(++stack1) = (x1 op y1);			\
-    }						\
+#define ergm_BINOP(op) {                        \
+    int x = *(stack--);                         \
+    int y = *(stack--);                         \
+    *(++stack) = (x op y);                      \
     break;}
 
-#define ergm_BINFUN(fun)			\
-  {						\
-    int x0 = *(stack0--);			\
-    int y0 = *(stack0--);			\
-    *(++stack0) = fun(x0, y0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      int y1 = *(stack1--);			\
-      *(++stack1) = fun(x1, y1);		\
-    }						\
+#define ergm_BINFUN(fun) {                      \
+    int x = *(stack--);                         \
+    int y = *(stack--);                         \
+    *(++stack) = fun(x, y);                     \
     break;}
 
-#define ergm_LUNOP(op)				\
-  {						\
-    int x0 = *(stack0--);			\
-    *(++stack0) = (op (x0!=0));			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      *(++stack1) = (op (x1!=0));		\
-    }						\
+#define ergm_LUNOP(op) {                        \
+    int x = *(stack--);                         \
+    *(++stack) = (op (x!=0));                   \
     break;}
 
-#define ergm_LUNFUN(fun)			\
-  {						\
-    int x0 = *(stack0--);			\
-    *(++stack0) = fun(x0!=0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      *(++stack1) = fun(x1!=0);			\
-    }						\
+#define ergm_LUNFUN(fun) {                      \
+    int x = *(stack--);                         \
+    *(++stack) = fun(x!=0);                     \
     break;}
 
 
-#define ergm_LBINOP(op)				\
-  {						\
-    int x0 = *(stack0--);			\
-    int y0 = *(stack0--);			\
-    *(++stack0) = ((x0!=0) op (y0!=0));		\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      int y1 = *(stack1--);			\
-      *(++stack1) = ((x1!=0) op (y1!=0));	\
-    }						\
+#define ergm_LBINOP(op) {                       \
+    int x = *(stack--);                         \
+    int y = *(stack--);                         \
+    *(++stack) = ((x!=0) op (y!=0));            \
     break;}
 
-#define ergm_LBINFUN(fun)			\
-  {						\
-    int x0 = *(stack0--);			\
-    int y0 = *(stack0--);			\
-    *(++stack0) = fun(x0!=0, y0!=0);		\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      int y1 = *(stack1--);			\
-      *(++stack1) = fun(x1!=0, y1!=0);		\
-    }						\
+#define ergm_LBINFUN(fun) {                     \
+    int x = *(stack--);                         \
+    int y = *(stack--);                         \
+    *(++stack) = fun(x!=0, y!=0);               \
     break;}
 
 #define LL_ENCODED_PRE 1u
@@ -239,26 +199,34 @@ static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose val
 				   StoreLayerLogic *ll, // Layer Logic
 				   LayerLogicTask change
 				  ){
-  int *commands = ll->commands;
   // What gets looked up?
   Vertex lt = ltail, lh = lhead;
+
+  // Either this will get optimised away or the rest of the function will be.
+  if (change == LL_ASIS) return ML_GETWT(ll, lt, lh);
+
   // What gets toggled?
   Vertex tlt = ML_IO_TAIL(ll, ttail), tlh = ML_IO_HEAD(ll, thead), tl = ML_LID_TAIL(ll, ttail);
   // Is the dyad being toggled the same one as being looked up?
-  unsigned int t_th = lt==tlt && lh==tlh, t_ht = ll->need_ht && lt==tlh && lh==tlt;
+  bool t_th = lt==tlt && lh==tlh, t_ht = ll->need_ht && lt==tlh && lh==tlt,
+    calc_pre = (change == LL_INIT), calc_post = !calc_pre && (change != LL_ASIS) && (t_th || t_ht);
 
-  int *stack0 = ll->stack0 - 1, // stack0 and stack1 always point to the top element (if any)
-    *stack1 = change!=LL_ASIS && (t_th||t_ht)? ll->stack1 - 1 : NULL;  // Don't bother with stack1 if toggle can't affect focus dyad.
+  // Already initialized and nothing will change.
+  if (!calc_pre && !calc_post) {
+    unsigned int x = ML_GETWT(ll, lt, lh);
+    switch(change){
+    case LL_DIFF: return 0;
+    case LL_ENCODE: return x | (x<<1);
+    case LL_POST: return x;
+    default: error("ergm_LayerLogic2() received invalid change= argument.");
+    }
+  }
 
-  int com;
+  int *commands = ll->commands, *stack = ll->stack - 1, com;
   while((com = *(commands++)) != ML_STOP){
     switch(com){
     case 0:{
-      int x0 = *(commands++);
-      *(++stack0) = x0;
-      if(stack1){
-	*(++stack1) = x0;
-      }
+      *(++stack) = *(commands++);
       break;}
     case -1:ergm_LUNOP(!)
     case -2:ergm_LBINOP(&&)
@@ -282,45 +250,36 @@ static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose val
     case -20:ergm_UNFUN(sign)
     case -21:{ // Reverse direction
       Vertex l = *(commands++);
-      unsigned int x0;
+      bool x;
       // If the physical layer is symmetrized, then only look at the upper triangle.
-      if(ll->symm && ll->symm[l]!=0) x0 = ML_IGETWT(ll, l, MIN(lt,lh), MAX(lt,lh));
-      else x0 = ML_IGETWT(ll, l, lh, lt);
-      *(++stack0) = x0;
-      if(stack1){
-	unsigned int x1 = tl==l && (t_ht || (ll->symm && ll->symm[l]!=0 && t_th))? !(x0!=0) : x0;
-	*(++stack1) = x1;
-      }
+      if(ll->symm && ll->symm[l]!=0) x = ML_IGETWT(ll, l, MIN(lt,lh), MAX(lt,lh));
+      else x = ML_IGETWT(ll, l, lh, lt);
+
+      if (calc_pre) *(++stack) = x;
+      else if (calc_post) *(++stack) = (tl==l) && (t_ht || (ll->symm && ll->symm[l]!=0 && t_th))? !x : x;
+      else error("Error in ergm_LayerLogic2(): This point should not have been reached; please submit a bug report.");
       break;}
     default:{
       Vertex l = com; 
-      unsigned int x0;
+      bool x;
       // If the physical layer is symmetrized, then only look at the upper triangle.
-      if(ll->symm && ll->symm[l]!=0) x0 = ML_IGETWT(ll, l, MIN(lt,lh), MAX(lt,lh));
-      else x0 = ML_IGETWT(ll, l, lt, lh);
-      *(++stack0) = x0;
-      if(stack1){
-	unsigned int x1 = tl==l && (t_th || (ll->symm && ll->symm[l]!=0 && t_ht))? !(x0!=0) : x0;
-	*(++stack1) = x1;
-      }
+      if(ll->symm && ll->symm[l]!=0) x = ML_IGETWT(ll, l, MIN(lt,lh), MAX(lt,lh));
+      else x = ML_IGETWT(ll, l, lt, lh);
+
+      if (calc_pre) *(++stack) = x;
+      else if(calc_post) *(++stack) = (tl==l) && (t_th || (ll->symm && ll->symm[l]!=0 && t_ht))? !x : x;
+      else error("Error in ergm_LayerLogic2(): This point should not have been reached; please submit a bug report.");
       break;}
     }
   }
 
-  if(t_th||t_ht){
-    switch(change){
-    case LL_DIFF: return (int)(*stack1!=0) - (int)(*stack0!=0);
-    case LL_ENCODE: return (*stack0!=0) | ((*stack1!=0)<<1);
-    case LL_POST: return (*stack1!=0);
-    default: return (*stack0!=0);
-    }
-  }else{
-    switch(change){
-    case LL_DIFF: return 0;
-    case LL_ENCODE: return (*stack0!=0) | ((*stack0!=0)<<1);
-    case LL_POST: return (*stack0!=0);
-    default: return (*stack0!=0);
-    }
+  switch(change){
+  case LL_INIT: return *stack != 0; // Then stack has pre-toggle value computed from scratch.
+    // Otherwise, it has post-toggle value.
+  case LL_DIFF: return (int)(*stack!=0) - (int)ML_GETWT(ll, lt, lh);
+  case LL_ENCODE: return ((int) ML_GETWT(ll, lt, lh)) | ((*stack != 0) << 1);
+  case LL_POST: return *stack != 0;
+  default: error("ergm_LayerLogic2() received invalid change= argument.");
   }
 }
 
