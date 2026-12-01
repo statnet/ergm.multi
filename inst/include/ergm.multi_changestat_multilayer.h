@@ -134,95 +134,50 @@ typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST} LayerLogicTask;
     test_eval.LayerLogic() for com < 0
 */
 
-#define ergm_UNOP(op)				\
-  {						\
-    int x0 = *(stack0--);			\
-    *(++stack0) = (op x0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      *(++stack1) = (op x1);			\
-    }						\
-    break;}
+#define ergm_FOR_EACH_STACK(_sub, _f)           \
+  if(stack0) {                                  \
+    _sub(stack0, _f);                           \
+  }                                             \
+  if(stack1) {                                  \
+    _sub(stack1, _f);                           \
+  }                                             \
+  break;
 
-#define ergm_UNFUN(fun)				\
-  {						\
-    int x0 = *(stack0--);			\
-    *(++stack0) = fun(x0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      *(++stack1) = fun(x1);			\
-    }						\
-    break;}
+#define ergm_UNOP(stack, op)                    \
+  int x = *(stack--);                           \
+  *(++stack) = (op x);
 
+#define ergm_UNFUN(stack, fun)                  \
+  int x = *(stack--);                           \
+  *(++stack) = fun(x);
 
-#define ergm_BINOP(op)				\
-  {						\
-    int x0 = *(stack0--);			\
-    int y0 = *(stack0--);			\
-    *(++stack0) = (x0 op y0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      int y1 = *(stack1--);			\
-      *(++stack1) = (x1 op y1);			\
-    }						\
-    break;}
+#define ergm_BINOP(stack, op)                   \
+  int x = *(stack--);                           \
+  int y = *(stack--);                           \
+  *(++stack) = (x op y);
 
-#define ergm_BINFUN(fun)			\
-  {						\
-    int x0 = *(stack0--);			\
-    int y0 = *(stack0--);			\
-    *(++stack0) = fun(x0, y0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      int y1 = *(stack1--);			\
-      *(++stack1) = fun(x1, y1);		\
-    }						\
-    break;}
+#define ergm_BINFUN(stack, fun)                 \
+  int x = *(stack--);                           \
+  int y = *(stack--);                           \
+  *(++stack) = fun(x, y);                       \
 
-#define ergm_LUNOP(op)				\
-  {						\
-    int x0 = *(stack0--);			\
-    *(++stack0) = (op (x0!=0));			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      *(++stack1) = (op (x1!=0));		\
-    }						\
-    break;}
+#define ergm_LUNOP(stack, op)                   \
+  int x = *(stack--);                           \
+  *(++stack) = (op (x!=0));                     \
 
-#define ergm_LUNFUN(fun)			\
-  {						\
-    int x0 = *(stack0--);			\
-    *(++stack0) = fun(x0!=0);			\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      *(++stack1) = fun(x1!=0);			\
-    }						\
-    break;}
+#define ergm_LUNFUN(stack, fun)                 \
+  int x = *(stack--);                           \
+  *(++stack) = fun(x!=0);                       \
 
+#define ergm_LBINOP(stack, op)                  \
+  int x = *(stack--);                           \
+  int y = *(stack--);                           \
+  *(++stack) = ((x!=0) op (y!=0));              \
 
-#define ergm_LBINOP(op)				\
-  {						\
-    int x0 = *(stack0--);			\
-    int y0 = *(stack0--);			\
-    *(++stack0) = ((x0!=0) op (y0!=0));		\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      int y1 = *(stack1--);			\
-      *(++stack1) = ((x1!=0) op (y1!=0));	\
-    }						\
-    break;}
-
-#define ergm_LBINFUN(fun)			\
-  {						\
-    int x0 = *(stack0--);			\
-    int y0 = *(stack0--);			\
-    *(++stack0) = fun(x0!=0, y0!=0);		\
-    if(stack1){					\
-      int x1 = *(stack1--);			\
-      int y1 = *(stack1--);			\
-      *(++stack1) = fun(x1!=0, y1!=0);		\
-    }						\
-    break;}
+#define ergm_LBINFUN(stack, fun)                \
+  int x = *(stack--);                           \
+  int y = *(stack--);                           \
+  *(++stack) = fun(x!=0, y!=0);                 \
 
 #define LL_ENCODED_PRE 1u
 #define LL_GET_PRE(x) (((x) & LL_ENCODED_PRE) != 0)
@@ -232,6 +187,7 @@ typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST} LayerLogicTask;
 #define LL_GET_REV_PRE(x) (((x) & LL_ENCODED_R_PRE) != 0)
 #define LL_ENCODED_R_POST 8u
 #define LL_GET_REV_POST(x) (((x) & LL_ENCODED_R_POST) != 0)
+
 
 static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose value/change to evaluate within the logical layer.
 				   Vertex ttail, Vertex thead, // Dyad to toggle on LHS network.
@@ -253,39 +209,37 @@ static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose val
   while((com = *(commands++)) != ML_STOP){
     switch(com){
     case 0:{
-      int x0 = *(commands++);
-      *(++stack0) = x0;
-      if(stack1){
-	*(++stack1) = x0;
-      }
+      int x = *(commands++);
+      if(stack0) *(++stack0) = x;
+      if(stack1) *(++stack1) = x;
       break;}
-    case -1:ergm_LUNOP(!)
-    case -2:ergm_LBINOP(&&)
-    case -3:ergm_LBINOP(||)
-    case -4:ergm_LBINFUN(XOR)
-    case -5:ergm_BINOP(==)
-    case -6:ergm_BINOP(!=)
-    case -7:ergm_BINOP(<)
-    case -8:ergm_BINOP(>)
-    case -9:ergm_BINOP(<=)
-    case -10:ergm_BINOP(>=)
-    case -11:ergm_BINOP(+)
-    case -12:ergm_BINOP(-)
-    case -13:ergm_BINOP(*)
-    case -14:ergm_BINOP(/)
-    case -15:ergm_BINOP(%)
-    case -16:ergm_UNOP(-)
-    case -17:ergm_UNFUN(abs)
-    case -18:ergm_BINFUN(pow)
-    case -19:ergm_BINFUN(fround)
-    case -20:ergm_UNFUN(sign)
+    case -1: ergm_FOR_EACH_STACK(ergm_LUNOP, !)
+    case -2: ergm_FOR_EACH_STACK(ergm_LBINOP, &&)
+    case -3: ergm_FOR_EACH_STACK(ergm_LBINOP, ||)
+    case -4: ergm_FOR_EACH_STACK(ergm_LBINFUN, XOR)
+    case -5: ergm_FOR_EACH_STACK(ergm_BINOP, ==)
+    case -6: ergm_FOR_EACH_STACK(ergm_BINOP, !=)
+    case -7: ergm_FOR_EACH_STACK(ergm_BINOP, <)
+    case -8: ergm_FOR_EACH_STACK(ergm_BINOP, >)
+    case -9: ergm_FOR_EACH_STACK(ergm_BINOP, <=)
+    case -10: ergm_FOR_EACH_STACK(ergm_BINOP, >=)
+    case -11: ergm_FOR_EACH_STACK(ergm_BINOP, +)
+    case -12: ergm_FOR_EACH_STACK(ergm_BINOP, -)
+    case -13: ergm_FOR_EACH_STACK(ergm_BINOP, *)
+    case -14: ergm_FOR_EACH_STACK(ergm_BINOP, /)
+    case -15: ergm_FOR_EACH_STACK(ergm_BINOP, %)
+    case -16: ergm_FOR_EACH_STACK(ergm_UNOP, -)
+    case -17: ergm_FOR_EACH_STACK(ergm_UNFUN, abs)
+    case -18: ergm_FOR_EACH_STACK(ergm_BINFUN, pow)
+    case -19: ergm_FOR_EACH_STACK(ergm_BINFUN, fround)
+    case -20: ergm_FOR_EACH_STACK(ergm_UNFUN, sign)
     case -21:{ // Reverse direction
       Vertex l = *(commands++);
       unsigned int x0;
       // If the physical layer is symmetrized, then only look at the upper triangle.
       if(ll->symm && ll->symm[l]!=0) x0 = ML_IGETWT(ll, l, MIN(lt,lh), MAX(lt,lh));
       else x0 = ML_IGETWT(ll, l, lh, lt);
-      *(++stack0) = x0;
+      if(stack0) *(++stack0) = x0;
       if(stack1){
 	unsigned int x1 = tl==l && (t_ht || (ll->symm && ll->symm[l]!=0 && t_th))? !(x0!=0) : x0;
 	*(++stack1) = x1;
@@ -297,7 +251,7 @@ static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose val
       // If the physical layer is symmetrized, then only look at the upper triangle.
       if(ll->symm && ll->symm[l]!=0) x0 = ML_IGETWT(ll, l, MIN(lt,lh), MAX(lt,lh));
       else x0 = ML_IGETWT(ll, l, lt, lh);
-      *(++stack0) = x0;
+      if(stack0) *(++stack0) = x0;
       if(stack1){
 	unsigned int x1 = tl==l && (t_th || (ll->symm && ll->symm[l]!=0 && t_ht))? !(x0!=0) : x0;
 	*(++stack1) = x1;
@@ -355,6 +309,7 @@ static inline unsigned int ergm_LayerLogic_affects(Vertex ttail, Vertex thead, /
 }
 				  
 
+#undef ergm_FOR_EACH_STACK
 #undef ergm_UNOP
 #undef ergm_UNFUN
 #undef ergm_BINOP
