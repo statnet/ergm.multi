@@ -329,7 +329,7 @@ static inline unsigned int ergm_LayerLogic_affects(Vertex ttail, Vertex thead, /
   unsigned int nt = 0;
   Vertex lt = ML_IO_TAIL(ll, ttail), lh = ML_IO_HEAD(ll, thead);
   if(change==LL_ENCODE){
-    return ergm_LayerLogic2(lt, lh, ttail, thead, ll, LL_ENCODE) | (ll->need_ht ? ergm_LayerLogic2(lt, lh, ttail, thead, ll, LL_ENCODE)<<2 : 0);
+    return ergm_LayerLogic2(lt, lh, ttail, thead, ll, LL_ENCODE) | (ll->need_ht ? ergm_LayerLogic2(lh, lt, ttail, thead, ll, LL_ENCODE)<<2 : 0);
   }else{
     if(ergm_LayerLogic2(lt, lh, ttail, thead, ll, change)){
       if(atails) atails[nt] = lt;
