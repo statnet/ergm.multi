@@ -359,5 +359,9 @@ static inline unsigned int ergm_LayerLogic_affects(Vertex ttail, Vertex thead, /
 #undef ergm_UNFUN
 #undef ergm_BINOP
 #undef ergm_BINFUN
+#undef ergm_LUNOP
+#undef ergm_LUNFUN
+#undef ergm_LBINOP
+#undef ergm_LBINFUN
 
 #endif // _ERGM_MULTI_CHANGESTAT_MULTILAYER_H_
