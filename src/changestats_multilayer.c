@@ -52,14 +52,20 @@ I_CHANGESTAT_FN(i__layer_net){
   ll->onwp = NetworkInitialize(NULL, NULL, 0, lnnodes, DIRECTED, lbip);
   
   /* Set up the layer logic. */
+  ll->depends = R_Calloc(ll->nl, bool) - 1;
 
   ll->commands = iinputs;
   unsigned int nst = 0;
   int com;
   // com nonnegative means pushing to the stack, either layer or constant.
   for(unsigned int i = 0; (com = ll->commands[i]) != ML_STOP; i++){
-    if(com >= 0) nst++;
-    if(com == 0) i++; // Next value is a literal.
+    if(com > 0) {
+      nst++;
+      ll->depends[com] = true;
+    } else if(com == 0) {
+      nst++;
+      i++; // Next value is a literal.
+    }
   }
   ll->stack0 = R_Calloc(nst, int);
   ll->stack1 = R_Calloc(nst, int);
@@ -96,6 +102,7 @@ I_CHANGESTAT_FN(i__layer_net){
 
 U_CHANGESTAT_FN(u__layer_net){ 
   GET_AUX_STORAGE(StoreLayerLogic, ll);
+  if (LL_UNAFFECTED(ll, tail)) return;
   Vertex at[2], ah[2];
   unsigned int nt = ergm_LayerLogic_affects(tail, head, ll, LL_DIFF, at, ah);
   for(unsigned int i=0; i<nt; i++){
@@ -108,6 +115,8 @@ F_CHANGESTAT_FN(f__layer_net){
   NetworkDestroy(ll->onwp);
   R_Free(ll->stack0);
   R_Free(ll->stack1);
+  ll->depends++;
+  R_Free(ll->depends);
 }
 
 /* I_CHANGESTAT_FN(i__layer_nets){ */
@@ -140,7 +149,6 @@ F_CHANGESTAT_FN(f__layer_net){
 /* } */
 
 I_CHANGESTAT_FN(i_OnLayer){
-  
   unsigned int nml = *IINPUT_PARAM; // Number of layers *in the term*.
 
   ALLOC_STORAGE(nml, Model*, ms);
@@ -161,6 +169,7 @@ C_CHANGESTAT_FN(c_OnLayer){
   // Find the affected models.
   for(unsigned int ml=0; ml < nml; ml++){
     GET_AUX_STORAGE(ml, StoreLayerLogic, ll);
+    if (LL_UNAFFECTED(ll, tail)) continue;
     Vertex at[2], ah[2];
     unsigned int nt = ergm_LayerLogic_affects(tail, head, ll, LL_DIFF, at, ah);
     if(nt){
@@ -205,14 +214,14 @@ C_CHANGESTAT_FN(c_layerCMB){
     oldct_ht=0, newct_ht=0;
 
   /* Determine whether we need to check the reciprocating dyads. */
-  Rboolean need_ht = FALSE;
+  Rboolean need_ht = FALSE, not_unaffected = FALSE;
   for(unsigned int ml=0; ml < nml; ml++){
     GET_AUX_STORAGE(ml, StoreLayerLogic, ll);
-    if(ll->need_ht){
-      need_ht = TRUE;
-      break;
-    }
+    if (ll->need_ht) need_ht = TRUE;
+    if (!LL_UNAFFECTED(ll, tail)) not_unaffected = TRUE;
+    if (need_ht && not_unaffected) break;
   }
+  if (!not_unaffected) return;
 
   for(unsigned int ml=0; ml < nml; ml++){
     GET_AUX_STORAGE(ml, StoreLayerLogic, ll);
@@ -242,6 +251,8 @@ C_CHANGESTAT_FN(c_twostarL) {
   
   GET_AUX_STORAGE(0, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(1, StoreLayerLogic, ll2);
+
+  if (LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail)) return;
   
   Vertex lt = ML_IO_TAIL(ll1, tail), lh = ML_IO_HEAD(ll1, head);
 
@@ -368,7 +379,9 @@ C_CHANGESTAT_FN(c_twostarL) {
 C_CHANGESTAT_FN(c_mutual_ML){
   GET_AUX_STORAGE(0, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(1, StoreLayerLogic, ll2);
-  
+
+  if (LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail)) return;
+
   double matchval;
   int j, ninputs, noattr;
 
@@ -414,6 +427,8 @@ C_CHANGESTAT_FN(c_mutual_ML){
 C_CHANGESTAT_FN(c_mutual_by_attr_ML) { 
   GET_AUX_STORAGE(0, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(1, StoreLayerLogic, ll2);
+
+  if (LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail)) return;
 
   int j, ninputs;
 

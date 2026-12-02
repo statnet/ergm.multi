@@ -63,6 +63,7 @@ typedef struct {
   int *commands;
   int *stack0;
   int *stack1;
+  bool *depends;
 } StoreLayerLogic;
 
 /* The vertex index on the input (i.e., combined) network
@@ -188,6 +189,9 @@ typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST} LayerLogicTask;
 #define LL_ENCODED_R_POST 8u
 #define LL_GET_REV_POST(x) (((x) & LL_ENCODED_R_POST) != 0)
 
+static inline bool LL_UNAFFECTED(StoreLayerLogic *ll, Vertex ttail) {
+  return !ll->depends[ML_LID_TAIL(ll, ttail)];
+}
 
 static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose value/change to evaluate within the logical layer.
 				   Vertex ttail, Vertex thead, // Dyad to toggle on LHS network.

@@ -147,6 +147,7 @@ C_CHANGESTAT_FN(c_ddsp_ML) {
   GET_AUX_STORAGE(0, StoreLayerLogic, ll0);
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail)) return;
   StoreLayerLogic *ll3 = NULL;
   StoreStrictDyadMapUInt *spcache = N_AUX>=4 ? AUX_STORAGE_NUM(3) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
@@ -171,6 +172,7 @@ C_CHANGESTAT_FN(c_ddspdist_ML) {
   GET_AUX_STORAGE(0, StoreLayerLogic, ll0);
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail)) return;
   StoreLayerLogic *ll3 = NULL;
   StoreStrictDyadMapUInt *spcache = N_AUX>=4 ? AUX_STORAGE_NUM(3) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
@@ -209,6 +211,7 @@ C_CHANGESTAT_FN(c_dgwdsp_ML) {
   GET_AUX_STORAGE(0, StoreLayerLogic, ll0);
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail)) return;
   StoreLayerLogic *ll3 = NULL;
   StoreStrictDyadMapUInt *spcache = N_AUX>=4 ? AUX_STORAGE_NUM(3) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
@@ -264,6 +267,7 @@ C_CHANGESTAT_FN(c_desp_ML) {
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
   GET_AUX_STORAGE(3, StoreLayerLogic, ll3);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail) && LL_UNAFFECTED(ll3, tail)) return;
   StoreStrictDyadMapUInt *spcache = N_AUX>=5 ? AUX_STORAGE_NUM(4) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
   L2Type type = (L2Type) IINPUT_PARAM[1];     /*Get the L2 type code to be used*/
@@ -288,6 +292,7 @@ C_CHANGESTAT_FN(c_despdist_ML) {
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
   GET_AUX_STORAGE(3, StoreLayerLogic, ll3);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail) && LL_UNAFFECTED(ll3, tail)) return;
   StoreStrictDyadMapUInt *spcache = N_AUX>=5 ? AUX_STORAGE_NUM(4) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
   L2Type type = (L2Type) IINPUT_PARAM[1];     /*Get the L2 type code to be used*/
@@ -326,6 +331,7 @@ C_CHANGESTAT_FN(c_dgwesp_ML) {
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
   GET_AUX_STORAGE(3, StoreLayerLogic, ll3);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail) && LL_UNAFFECTED(ll3, tail)) return;
   StoreStrictDyadMapUInt *spcache = N_AUX>=5 ? AUX_STORAGE_NUM(4) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
   double alpha = INPUT_PARAM[0];       /*Get alpha*/
@@ -373,6 +379,7 @@ C_CHANGESTAT_FN(c_dnsp_ML) {
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
   GET_AUX_STORAGE(3, StoreLayerLogic, ll3);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail) && LL_UNAFFECTED(ll3, tail)) return;
   StoreStrictDyadMapUInt *spcache = N_AUX>=5 ? AUX_STORAGE_NUM(4) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
   L2Type type = (L2Type) IINPUT_PARAM[1];     /*Get the L2 type code to be used*/
@@ -417,6 +424,7 @@ C_CHANGESTAT_FN(c_dnspdist_ML) {
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
   GET_AUX_STORAGE(3, StoreLayerLogic, ll3);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail) && LL_UNAFFECTED(ll3, tail)) return;
   StoreStrictDyadMapUInt *spcache = N_AUX>=5 ? AUX_STORAGE_NUM(4) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
   L2Type type = (L2Type) IINPUT_PARAM[1];     /*Get the L2 type code to be used*/
@@ -474,6 +482,7 @@ C_CHANGESTAT_FN(c_dgwnsp_ML) {
   GET_AUX_STORAGE(1, StoreLayerLogic, ll1);
   GET_AUX_STORAGE(2, StoreLayerLogic, ll2);
   GET_AUX_STORAGE(3, StoreLayerLogic, ll3);
+  if (LL_UNAFFECTED(ll0, tail) && LL_UNAFFECTED(ll1, tail) && LL_UNAFFECTED(ll2, tail) && LL_UNAFFECTED(ll3, tail)) return;
   StoreStrictDyadMapUInt *spcache = N_AUX>=5 ? AUX_STORAGE_NUM(4) : NULL;
   Rboolean any_order = (Rboolean) IINPUT_PARAM[0];
   double alpha = INPUT_PARAM[0];       /*Get alpha*/
