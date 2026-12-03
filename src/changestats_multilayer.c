@@ -93,7 +93,7 @@ I_CHANGESTAT_FN(i__layer_net){
   EXEC_THROUGH_NET_EDGES_PRE(t, h, e, {
       Vertex at[2];
       Vertex ah[2];
-      unsigned int nt = ergm_LayerLogic_affects(t, h, ll, LL_ASIS, at, ah);
+      unsigned int nt = ergm_LayerLogic_affects(t, h, ll, LL_INIT, at, ah);
       for(unsigned int i=0; i<nt; i++){
 	ML_SETWT(ll, at[i], ah[i], 1);
       }

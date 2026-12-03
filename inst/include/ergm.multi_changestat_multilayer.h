@@ -107,6 +107,12 @@ typedef struct {
 
     LL_POST: Post-toggle value.
 
+    LL_INIT: All of the above assume that onwp is up to date, which
+      means that we don't need to execute the layer logic just to find
+      out its current (LL_ASIS) value. LL_INIT does not and computes
+      and returns the LL_ASIS value from scratch as a function of
+      inwp.
+
   ergm_LayerLogic() is a shortcut when the same dyad is being looked
     up as being toggled.
 
@@ -122,7 +128,7 @@ typedef struct {
       affected by the toggle and returns their count.
  */
 
-typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST} LayerLogicTask;
+typedef enum{LL_ASIS, LL_DIFF, LL_ENCODE, LL_POST, LL_INIT} LayerLogicTask;
 
 /*
   Layer logic language:
@@ -198,18 +204,47 @@ static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose val
 				   StoreLayerLogic *ll, // Layer Logic
 				   LayerLogicTask change
 				  ){
-  int *commands = ll->commands;
   // What gets looked up?
   Vertex lt = ltail, lh = lhead;
+
+  if (change == LL_ASIS) return ML_GETWT(ll, lt, lh);
+
   // What gets toggled?
   Vertex tlt = ML_IO_TAIL(ll, ttail), tlh = ML_IO_HEAD(ll, thead), tl = ML_LID_TAIL(ll, ttail);
   // Is the dyad being toggled the same one as being looked up?
-  unsigned int t_th = lt==tlt && lh==tlh, t_ht = ll->need_ht && lt==tlh && lh==tlt;
+  unsigned int t_th = lt==tlt && lh==tlh && ll->depends[tl], t_ht = ll->need_ht && lt==tlh && lh==tlt && ll->depends[tl];
 
-  int *stack0 = ll->stack0 - 1, // stack0 and stack1 always point to the top element (if any)
-    *stack1 = change!=LL_ASIS && (t_th||t_ht)? ll->stack1 - 1 : NULL;  // Don't bother with stack1 if toggle can't affect focus dyad.
+  int *commands = ll->commands, *stack0 = NULL, *stack1 = NULL, com;
 
-  int com;
+  if (!(t_th||t_ht)) {
+    switch(change) {
+    case LL_INIT:
+    case LL_DIFF:
+      return 0;
+    case LL_ENCODE:
+      bool x = ML_GETWT(ll, lt, lh);
+      return x | x << 1;
+    case LL_POST:
+      return ML_GETWT(ll, lt, lh);
+    default: Rf_error("Invalid change= argument to ergm_LayerLogic2().");
+    }
+  } else {
+    switch(change) {
+    case LL_INIT:
+      stack0 = ll->stack0 - 1;
+      break;
+    case LL_POST:
+      stack1 = ll->stack1 - 1;
+      break;
+    case LL_DIFF:
+    case LL_ENCODE:
+      stack0 = ll->stack0 - 1;
+      stack1 = ll->stack1 - 1;
+      break;
+    default: Rf_error("Invalid change= argument to ergm_LayerLogic2().");
+    }
+  }
+
   while((com = *(commands++)) != ML_STOP){
     switch(com){
     case 0:{
@@ -264,20 +299,12 @@ static inline int ergm_LayerLogic2(Vertex ltail, Vertex lhead, // Dyad whose val
     }
   }
 
-  if(t_th||t_ht){
-    switch(change){
-    case LL_DIFF: return (int)(*stack1!=0) - (int)(*stack0!=0);
-    case LL_ENCODE: return (*stack0!=0) | ((*stack1!=0)<<1);
-    case LL_POST: return (*stack1!=0);
-    default: return (*stack0!=0);
-    }
-  }else{
-    switch(change){
-    case LL_DIFF: return 0;
-    case LL_ENCODE: return (*stack0!=0) | ((*stack0!=0)<<1);
-    case LL_POST: return (*stack0!=0);
-    default: return (*stack0!=0);
-    }
+  switch(change){
+  case LL_INIT: return (*stack0!=0);
+  case LL_DIFF: return (int)(*stack1!=0) - (int)(*stack0!=0);
+  case LL_ENCODE: return (*stack0!=0) | ((*stack1!=0)<<1);
+  case LL_POST: return (*stack1!=0);
+  default: Rf_error("Invalid change= argument to ergm_LayerLogic2().");
   }
 }
 
