@@ -13,6 +13,32 @@
 #include "ergm_model.h"
 #include "ergm_storage.h"
 
+// The change of the height of the stack after executing this operator:  #pushed - #popped.
+const int LL_NET_ARITY[] = {
+  0, // !
+  -1, // &&
+  -1, // ||
+  -1, // XOR
+  -1, // ==
+  -1, // !=
+  -1, // <
+  -1, // >
+  -1, // <=
+  -1, // >=
+  -1, // +
+  -1, // -
+  -1, // *
+  -1, // /
+  -1, // %
+  0, // unary -
+  0, // abs
+  -1, // pow
+  -1, // fround
+  0, // sign
+  0 // t() (The layer reference that follows it will increment the stack height.)
+};
+
+
 I_CHANGESTAT_FN(i__layer_net){
   int *iinputs = IINPUT_PARAM;
   ALLOC_AUX_STORAGE(1, StoreLayerLogic, ll);
@@ -55,20 +81,25 @@ I_CHANGESTAT_FN(i__layer_net){
   ll->depends = R_Calloc(ll->nl, bool) - 1;
 
   ll->commands = iinputs;
-  unsigned int nst = 0;
+  unsigned int nst = 0, mst = 0;
   int com;
-  // com nonnegative means pushing to the stack, either layer or constant.
   for(unsigned int i = 0; (com = ll->commands[i]) != ML_STOP; i++){
-    if(com > 0) {
+    if(com > 0) { // Push (l,t,h) (or (l,h,t) if following a -21) to the stack.
       nst++;
       ll->depends[com] = true;
-    } else if(com == 0) {
+    } else if(com == 0) { // Push a literal to the stack.
       nst++;
       i++; // Next value is a literal.
+    } else { // Operator or function that pops the stack.
+      nst += LL_NET_ARITY[-com-1]; // Array is zero-based, commends 1-based.
     }
+
+    mst = MAX(mst, nst);
   }
-  ll->stack0 = R_Calloc(nst, int);
-  ll->stack1 = R_Calloc(nst, int);
+  if (nst != 1)
+    error("In LayerLogic initialization: Command stack is unbalanced.");
+  ll->stack0 = R_Calloc(mst, int);
+  ll->stack1 = R_Calloc(mst, int);
 
   /* Figure out if this layer needs to calculate reciprocal toggles. */
 
