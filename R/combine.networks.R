@@ -122,7 +122,7 @@ combine_networks <- function(nwl, ignore.nattr=c("mnext"), ignore.vattr=c(), ign
   }
   out <- set.vertex.attribute(out, ".snid", b)
 
-  out %n% ".snl" <- lapply(nwl, `[<-.network`, value = 0)
+  out %n% ".snl" <- lapply(nwl, `[<-`, value = 0)
 
   if (is.null(names(nwl))) {
     titles <- map(nwl, `%n%`, "title") |> replace(is.null, "") |> unlist()
