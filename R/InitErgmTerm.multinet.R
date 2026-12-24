@@ -102,10 +102,7 @@ get_lminfo <- function(nattrs, lm=~1, subset=TRUE, contrasts=NULL, offset=NULL, 
 #'   parameters to help identify the term (which may have similar
 #'   predictors but, say, a different network subset) in the output
 #'   *or* a function that wraps the names.
-#'
-#' @param .combiner A character vector specifying which combiner, such
-#'   as [`Layer`] or [`Networks`] is expected to have created the LHS
-#'   network.
+#' @template ergmTerm-.combiner
 #'
 #' @section Offsets and fixing parameters:
 #'
@@ -337,15 +334,17 @@ InitErgmTerm.N <- function(nw, arglist, ..., N.compact_stats=TRUE, .combiner = "
 #'   for model diagnostics, and should not, generally, be used in models.
 #'
 #' @usage
-#' # binary: N(formula, subset=TRUE)
+#' # binary: ByNetDStats(formula, subset = TRUE, .combiner = "Networks")
 #' @template ergmTerm-formula
 #' @param subset see [lm()].
+#' @template ergmTerm-.combiner
 #'
 #' @template ergmTerm-general
 #'
 #' @concept operator
 #' @concept directed
 #' @concept undirected
+#' @keywords internal
 #' @noRd
 InitErgmTerm.ByNetDStats <- function(nw, arglist, ...){
   a <- check.ErgmTerm(nw, arglist,
