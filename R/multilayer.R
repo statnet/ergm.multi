@@ -312,7 +312,7 @@ direct.network <- function(x, rule=c("both", "upper", "lower")){
 #' Some terms are *layer-aware*, however. By convention, layer-aware
 #' terms have capital `L` appended to them. For example,
 #' \ergmTerm{ergm.multi}{mutualL}{} is a layer-aware generalization of
-#' \ergmTerm{ergm.multi}{mutual}{}. These terms have one or more
+#' \ergmTerm{ergm}{mutual}{}. These terms have one or more
 #' explicit (usually optional) layer specification arguments. By
 #' convention, an argument that requires one layer specification is
 #' named \code{L=} and one that requires a list of specifications
