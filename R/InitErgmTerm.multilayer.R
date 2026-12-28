@@ -27,7 +27,7 @@ InitErgmTerm..layer.net <- function(nw, arglist, ...){
 
   assert_combined_network(nw, "Layer")
 
-  nwl <- subnetwork_templates(nw, copy.ergmlhs = c())
+  nwl <- subnetwork_templates(nw)
 
   L <- ergm_LayerLogic(a$L, nw)
   # Terms on this logical layer will induce dyadic independence if its
@@ -85,7 +85,7 @@ InitErgmTerm.L <- function(nw, arglist, ...){
   have.LHS <- lengths(Ls) == 3
   w[have.LHS] <- as.numeric(sapply(lapply(Ls[have.LHS], "[[", 2), eval, environment(Ls[[1]])))
 
-  nw1 <- subnetwork_templates(nw, copy.ergmlhs = c())[[1L]]
+  nw1 <- subnetwork_templates(nw)[[1L]]
   m <- ergm_model(a$formula, nw1, ..., offset.decorate=FALSE)
 
   ## FIXME: Is this consistent with extended state API, or do we need to have a different "model" for each layer?

@@ -170,7 +170,7 @@ InitErgmTerm.N <- function(nw, arglist, ..., N.compact_stats=TRUE, .combiner = "
   weights <- lmi$weights
   offset <- lmi$offset
   nm <- sum(subset)
-  nwl <- subnetwork_templates(nw, subset = subset)
+  nwl <- subnetwork_templates(nw)[subset]
   rm(lmi)
 
   ms <- lapply(nwl, function(nw1){

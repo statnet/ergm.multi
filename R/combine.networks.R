@@ -91,7 +91,7 @@ combine_networks <- function(nwl, ignore.nattr=c("mnext"), ignore.vattr=c(), ign
 
   # Concatenate common network attributes.
   nattrs <- setdiff(reduce(map(nwl, list.network.attributes), attrset), ignore.nattr)
-  out %n% ".snattr" <- map(nattrs, \(a) map(nwl, get.network.attribute, a, unlist = FALSE)) |> setNames(nattrs)
+  out %n% ".snattr" <- map(nattrs, \(a) map(nwl, get.network.attribute, a)) |> setNames(nattrs)
 
   # Concatenate vertex attributes.
 
@@ -133,6 +133,26 @@ combine_networks <- function(nwl, ignore.nattr=c("mnext"), ignore.vattr=c(), ign
   out %n% ".bm" <- bm
 
   structure(out, class = c("combined_networks", class(out)))
+}
+
+#' @export
+`%ergmlhs%<-.combined_networks` <- function(lhs, setting, value) {
+  # Preserve the network method's handling of the combined network itself.
+  nw <- NextMethod()
+
+  if (identical(setting, "response")) {
+    nw %n% ".snl" <- lapply(nw %n% ".snl", function(nw1) {
+      nw1 %ergmlhs% setting <- value
+      nw1
+    })
+
+    # The combined network stores each subnetwork's network attributes in
+    # .snattr; keep those response values synchronized as well.
+    snattr <- nw %n% ".snattr"
+    snattr[["ergm"]][[setting]] <- value
+    nw %n% ".snattr" <- snattr
+  }
+  nw
 }
 
 
@@ -252,22 +272,17 @@ ergm.multi_combiner <- local({
 #' This utility uncombines a [combine_networks()] network using subnetwork cache (which contains only empty networks). It is used primarily by initialisation functions.
 #'
 #' @param nw see [uncombine_network()].
-#' @param copy.ergmlhs a character vector of [`%ergmlhs%`] settings
-#'   that are to be copied into the constituent networks.
-#' @param subset indices of the constituent networks to return.
+#' @param copy.ergmlhs Deprecated.
+#' @param subset Deprecated.
 #'
 #' @return A list of [`network`]s.
 #'
 #' @keywords internal
 #' @export
-subnetwork_templates <- function(nw, copy.ergmlhs = c("response"), subset = TRUE) {
-  nwl <- uncombine_network(nw, populate = FALSE)[subset]
-
-  if (length(copy.ergmlhs)) nwl <- map(nwl, function(nw1) {
-    for (name in copy.ergmlhs) nw1%ergmlhs%name <- nw%ergmlhs%name
-    nw1
-  })
-  nwl
+subnetwork_templates <- function(nw, copy.ergmlhs = NULL, subset = TRUE) {
+  if (length(copy.ergmlhs)) .Deprecate_once(msg = "subnetwork_templates() no longer copies ergmlhs attributes, since those get propagated by %ergmlhs%.")
+  if (!identical(subset, TRUE)) .Deprecate_once(msg = "There is no longer any benefit in specifying a subset in subnetwork_templates().")
+  uncombine_network(nw, populate = FALSE)[subset]
 }
 
 #' Calculate a vector that maps the combined (block-diagonal) LHS network Vertex indices within-layer/within-network Vertex and a Vertex to layer/network lookup table.

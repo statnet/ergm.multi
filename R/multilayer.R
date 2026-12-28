@@ -74,7 +74,7 @@ network.layercount <- function(x, ...) {
 
 .layer_namemap <- function(nw) {
   if (is(nw, "combined_networks")) {
-    nwl <- subnetwork_templates(nw, copy.ergmlhs = c())
+    nwl <- subnetwork_templates(nw)
     setNames(seq_along(nwl), names(nwl))
   } else nw
 }
