@@ -10,7 +10,12 @@
 
 .spcache.auxL <- function(type, Ls.path, L.in_order){
   type <- toupper(type)
-  base_env(as.formula(as.call(list(as.name('~'), as.call(list(as.name('.spcache.netL'),type=if(type=='ITP')'OTP' else type,Ls.path=Ls.path,L.in_order=L.in_order))))))
+  term_list(as.call(list(
+    as.name(".spcache.netL"),
+    type = if(type == "ITP") "OTP" else type,
+    Ls.path = Ls.path,
+    L.in_order = L.in_order)),
+    env = baseenv())
 }
 
 .sp.handle_layers <- function(nw, a, type, has_base, cache.sp=FALSE){
@@ -40,16 +45,17 @@
 
   out$auxiliaries <- layer0%@%"aux"
   aux1 <- L.path1%@%"aux"
-  out$auxiliaries[[2]] <- call("+", out$auxiliaries[[2]], aux1[[2]])
+  out$auxiliaries <- c(out$auxiliaries, aux1)
   aux2 <- L.path2%@%"aux"
-  out$auxiliaries[[2]] <- call("+", out$auxiliaries[[2]], aux2[[2]])
+  out$auxiliaries <- c(out$auxiliaries, aux2)
   if(has_base){
     aux3 <- L.base%@%"aux"
-    out$auxiliaries[[2]] <- call("+", out$auxiliaries[[2]], aux3[[2]])
+    out$auxiliaries <- c(out$auxiliaries, aux3)
   }
-  if(cache.sp){
+
+  if (cache.sp) {
     aux4 <- .spcache.auxL(type, c(L.path1, L.path2), a$L.in_order %||% FALSE)
-    out$auxiliaries[[2]] <- call("+", out$auxiliaries[[2]], aux4[[2]])
+    out$auxiliaries <- c(out$auxiliaries, aux4)
   }
   
   out$any_order <- if(type=="UTP" || (type%in%c("OSP","ISP") && !has_base)) TRUE else !a$L.in_order

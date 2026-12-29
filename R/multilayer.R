@@ -1063,9 +1063,9 @@ test_eval.LayerLogic <- function(x, lv, lvr = lv){
     }) |>
     lapply(sub.ergm_LayerLogic)
   # Get the formula as a list of term calls.
-  trmcalls <- lapply(trmcalls, function(ltrm) call(".layer.net", ltrm))
   # TODO: Double-check that base_env here doesn't break anything.
-  base_env(append_rhs.formula(~.,trmcalls)[-2])
+  lapply(trmcalls, function(ltrm) call(".layer.net", ltrm)) |>
+    term_list(env = baseenv())
 }
 
 
