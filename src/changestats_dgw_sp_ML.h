@@ -65,8 +65,8 @@ static inline unsigned int ergm_LayerLogic2Path(Vertex tail1, Vertex head1, Vert
   Vertex t0 = ML_IO_TAIL(ll0, tail), h0 = ML_IO_HEAD(ll0, head);	\
   int l1fc = ergm_LayerLogic2(t0, h0, tail, head, ll1, LL_DIFF);		\
   int l2fc = ergm_LayerLogic2(t0, h0, tail, head, ll2, LL_DIFF);		\
-  int l1rc = DIRECTED ? ergm_LayerLogic2(h0, t0, tail, head, ll1, LL_DIFF) : 0; \
-  int l2rc = DIRECTED ? ergm_LayerLogic2(h0, t0, tail, head, ll2, LL_DIFF) : 0; \
+  int l1rc = ML_DIRECTED(ll1) ? ergm_LayerLogic2(h0, t0, tail, head, ll1, LL_DIFF) : 0; \
+  int l2rc = ML_DIRECTED(ll2) ? ergm_LayerLogic2(h0, t0, tail, head, ll2, LL_DIFF) : 0; \
   int l3fc = 0, l3rc = 0;
 
 
@@ -102,7 +102,7 @@ typedef enum {L2UTP, L2OTP, L2ITP, L2RTP, L2OSP, L2ISP} L2Type;
 #define SETUP_calc_esp							\
   SETUP_calc_dsp;							\
   l3fc = ergm_LayerLogic2(t0, h0, tail, head, ll3, LL_DIFF);		\
-  l3rc = DIRECTED ? ergm_LayerLogic2(h0, t0, tail, head, ll3, LL_DIFF) : 0;
+  l3rc = ML_DIRECTED(ll3) ? ergm_LayerLogic2(h0, t0, tail, head, ll3, LL_DIFF) : 0;
 
 
 #define INC_IF_TWOPATH(ij, t1, h1, t2, h2) if(ergm_LayerLogic2Path(t1,h1,t2,h2, ll1, ll2, any_order)) L2 ## ij ++;
