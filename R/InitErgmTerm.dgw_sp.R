@@ -43,20 +43,9 @@
       as.formula(call("~",call("|", L.path1[[2]], L.path2[[2]]))),
     nw)
 
-  out$auxiliaries <- layer0%@%"aux"
-  aux1 <- L.path1%@%"aux"
-  out$auxiliaries <- c(out$auxiliaries, aux1)
-  aux2 <- L.path2%@%"aux"
-  out$auxiliaries <- c(out$auxiliaries, aux2)
-  if(has_base){
-    aux3 <- L.base%@%"aux"
-    out$auxiliaries <- c(out$auxiliaries, aux3)
-  }
-
-  if (cache.sp) {
-    aux4 <- .spcache.auxL(type, c(L.path1, L.path2), a$L.in_order %||% FALSE)
-    out$auxiliaries <- c(out$auxiliaries, aux4)
-  }
+  out$auxiliaries <- c(layer0%@%"aux", L.path1%@%"aux", L.path2%@%"aux",
+                       if (has_base) L.base%@%"aux",
+                       if (cache.sp) .spcache.auxL(type, c(L.path1, L.path2), a$L.in_order %||% FALSE))
   
   out$any_order <- if(type=="UTP" || (type%in%c("OSP","ISP") && !has_base)) TRUE else !a$L.in_order
   out$coef.namewrap <- ergm_mk_std_op_namewrap("L", .lspec_coef.name(list(pth = unique(c(L.path1, L.path2)),

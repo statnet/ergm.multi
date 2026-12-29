@@ -1054,17 +1054,17 @@ test_eval.LayerLogic <- function(x, lv, lvr = lv){
     structure(repr = ".")
 }
 
-
+# Given one or more logical layers, construct the corresponding
+# auxiliary term_lists.
 .mk_.layer.net_auxform <- function(ll){
-  trmcalls <- enlist(ll) |>
-    lapply(function(ltrm){
+  enlist(ll) |>
+    map(function(ltrm){
       if(length(ltrm)==3) ltrm[[2]] <- NULL
       ltrm
     }) |>
-    lapply(sub.ergm_LayerLogic)
-  # Get the formula as a list of term calls.
-  # TODO: Double-check that base_env here doesn't break anything.
-  lapply(trmcalls, function(ltrm) call(".layer.net", ltrm)) |>
+    map(sub.ergm_LayerLogic) |>
+    map(function(ltrm) call(".layer.net", ltrm)) |>
+    # TODO: Double-check that base_env here doesn't break anything.
     term_list(env = baseenv())
 }
 
