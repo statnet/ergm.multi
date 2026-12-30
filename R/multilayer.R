@@ -485,7 +485,7 @@ Layer <- function(..., .symmetric=NULL, .bipartite=NULL, .active=NULL){
     nwl <- args
   }else if(is.list(args[[1]]) && all(sapply(args[[1]], is, "network"))){
     nwl <- args[[1]]
-  }else if(length(args)>=1 && is(args[[1]], "network") && is(args[[2]], "vector")){
+  }else if(length(args)>=2 && is(args[[1]], "network") && is(args[[2]], "vector")){
     nw <- args[[1]]
     nwl <-
       lapply(args[[2]], function(eattr){
