@@ -16,7 +16,7 @@
 \value{
 A \code{\link[ergm:network.list]{network.list}} containing the networks. These networks
 will inherit all vertex and edge attributes, as well as relevant
-network attributes.
+network attributes. The list will have the same names as the factor levels.
 }
 \description{
 Split a network into subnetworks on a factor.

@@ -168,26 +168,14 @@ combine_networks <- function(nwl, ignore.nattr=c("mnext"), ignore.vattr=c(), ign
 #'
 #' @return A [`network.list`] containing the networks. These networks
 #'   will inherit all vertex and edge attributes, as well as relevant
-#'   network attributes.
+#'   network attributes. The list will have the same names as the factor levels.
 #'
 #' @seealso [network::get.inducedSubgraph()]
 #' @export
-split.network <- function(x, f, drop = FALSE, sep = ".", lex.order = FALSE, ...)
-{
-  ### NOTE: This is taken from the split.default() implementation, but is trivial.
-  if(!missing(...))
-    .NotYetUsed(deparse1(...), error = FALSE)
-  if(is.list(f))
-    f <- interaction(f, drop = drop, sep = sep, lex.order = lex.order)
-  else if (!is.factor(f))
-    f <- as.factor(f)
-  else if (drop)
-    f <- factor(f)
-  ### END Taken from split.default().
-
-  o <- lapply(levels(f), function(l) network::get.inducedSubgraph(x, which(f==l)))
-  class(o) <- c("network.list", class(o))
-  o
+split.network <- function(x, f, drop = FALSE, sep = ".", lex.order = FALSE, ...) {
+  split(seq_len(network.size(x)), ...) |>
+    lapply(function(v) get.inducedSubgraph(x, v)) |>
+    structure(class = c("network.list", class(list())))
 }
 
 #' @rdname combine_networks
