@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.multilayer.R
 \name{twostarL-ergmTerm}
 \alias{twostarL-ergmTerm}
-\alias{InitErgmTerm.twostarL}
 \title{Multilayer two-star}
 \usage{
 # binary: twostarL(Ls, type, distinct=TRUE)

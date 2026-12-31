@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.multilayer.R
 \name{mutualL-ergmTerm}
 \alias{mutualL-ergmTerm}
-\alias{InitErgmTerm.mutualL}
 \title{Cross-Layer Mutuality}
 \usage{
 # binary: mutualL(same=NULL, diff=FALSE, by=NULL, keep=NULL, Ls=NULL)

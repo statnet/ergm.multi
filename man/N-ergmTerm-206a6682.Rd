@@ -3,8 +3,6 @@
 %   R/InitWtErgmTerm.multinet.R
 \name{N-ergmTerm}
 \alias{N-ergmTerm}
-\alias{InitErgmTerm.N}
-\alias{InitWtErgmTerm.N}
 \title{Evaluation on multiple networks}
 \usage{
 # binary: N(formula, lm=~1, subset=TRUE, weights=1, contrasts=NULL, offset=0, label=NULL,

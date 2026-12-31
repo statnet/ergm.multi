@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.dgw_sp.R
 \name{b1dspL-ergmTerm}
 \alias{b1dspL-ergmTerm}
-\alias{InitErgmTerm.b1dspL}
 \title{Dyadwise shared partners for dyads in the first bipartition on layers}
 \usage{
 # binary: b1dspL(d, Ls.path=NULL)

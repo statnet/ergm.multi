@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.multilayer.R
 \name{entrainmentL-ergmTerm}
 \alias{entrainmentL-ergmTerm}
-\alias{InitErgmTerm.entrainmentL}
 \title{Entrainment between pairs of lairs}
 \usage{
 # binary: entrainmentL(Ls=~.)

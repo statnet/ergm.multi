@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{blacklist_block-ergmConstraint}
 \alias{blacklist_block-ergmConstraint}
-\alias{InitErgmConstraint.blacklist_block}
 \title{Blacklist blocks of dyads from toggling in a way that
 propagates through combined networks}
 \usage{

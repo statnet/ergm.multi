@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.multilayer.R
 \name{CMBL-ergmTerm}
 \alias{CMBL-ergmTerm}
-\alias{InitErgmTerm.CMBL}
 \title{Conway--Maxwell-Binomial dependence among layers}
 \usage{
 # binary: CMBL(Ls=~.)

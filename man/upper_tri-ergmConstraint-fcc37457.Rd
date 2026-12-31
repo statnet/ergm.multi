@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmConstraint.R
 \name{upper_tri-ergmConstraint}
 \alias{upper_tri-ergmConstraint}
-\alias{InitErgmConstraint.upper_tri}
 \title{Only dyads in the upper-triangle of the sociomatrix may be
 toggled}
 \usage{

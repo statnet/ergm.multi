@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.multilayer.R
 \name{L-ergmTerm}
 \alias{L-ergmTerm}
-\alias{InitErgmTerm.L}
 \title{Evaluation on layers}
 \usage{
 # binary: L(formula, Ls=~.)

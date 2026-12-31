@@ -2,7 +2,6 @@
 % Please edit documentation in R/InitErgmTerm.multilayer.R
 \name{hammingL-ergmTerm}
 \alias{hammingL-ergmTerm}
-\alias{InitErgmTerm.hammingL}
 \title{Hamming distance between pairs of layers}
 \usage{
 # binary: hammingL(Ls=~.)
