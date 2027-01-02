@@ -64,6 +64,57 @@
 
 %% }
 
+\section{Changes in version 0.4.0}{
+
+  \subsection{NEW FEATURES}{
+    \itemize{
+      \item{
+      }
+    }
+  }
+
+
+  \subsection{BUG FIXES}{
+    \itemize{
+      \item{
+      }
+    }
+  }
+
+
+  \subsection{OTHER USER-VISIBLE CHANGES}{
+    \itemize{
+      \item{
+      }
+    }
+  }
+
+  \subsection{C-LEVEL FACILITIES}{
+    \itemize{
+    }
+  }
+
+  \subsection{UTILITIES}{
+    \itemize{
+      \item Likewise, "UTILITIES" is probably unnecessary.
+    }
+  }
+
+  \subsection{INSTALLATION}{
+    \itemize{
+      \item ... as is "INSTALLATION".
+    }
+  }
+
+  \subsection{PACKAGE INSTALLATION}{
+    \itemize{
+      \item ditto.
+    }
+  }
+
+}
+
+
 \section{Changes in version 0.3.0}{
 
   \subsection{NEW FEATURES}{
